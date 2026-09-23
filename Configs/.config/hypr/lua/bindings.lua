@@ -11,19 +11,6 @@ local function command(keys, description, value, extra)
     hl.bind(keys, hl.dsp.exec_cmd(value), opts(description, extra))
 end
 
--- Use Hyprland's dispatcher through hyprctl for dispatchers that do not yet
--- have a dedicated Lua wrapper. This keeps the existing dispatcher arguments
--- exact while the surrounding configuration is fully Lua.
-local function quote(value)
-    return "'" .. tostring(value):gsub("'", "'\\\"'\\\"'") .. "'"
-end
-
-local function dispatch(keys, description, name, argument, extra)
-    local value = "hyprctl dispatch " .. name
-    if argument and argument ~= "" then value = value .. " " .. quote(argument) end
-    command(keys, description, value, extra)
-end
-
 -- ====================== My Custom ======================
 -- Switch workspaces with SUPER + [1-9].
 -- Move the active window to a workspace with SUPER + SHIFT + [1-9].
@@ -54,12 +41,23 @@ command("Alt_R + Escape", "Toggle media play/pause (laptop)", "playerctl play-pa
 -- Additional application shortcuts (merged from nixos-dotfiles).
 command("CTRL + SHIFT + Escape", "Open btop system monitor", "btop")
 
--- Move active window around workspace with SUPER + SHIFT + CTRL + arrows.
-local move_active = "grep -q \"true\" <<< $(hyprctl activewindow -j | jq -r .floating) && hyprctl dispatch moveactive"
-command("SUPER + SHIFT + CTRL + left", "Move activewindow to the left", move_active .. " -30 0 || hyprctl dispatch movewindow l", { repeating = true })
-command("SUPER + SHIFT + CTRL + right", "Move activewindow to the right", move_active .. " 30 0 || hyprctl dispatch movewindow r", { repeating = true })
-command("SUPER + SHIFT + CTRL + up", "Move activewindow up", move_active .. " 0 -30 || hyprctl dispatch movewindow u", { repeating = true })
-command("SUPER + SHIFT + CTRL + down", "Move activewindow down", move_active .. " 0 30 || hyprctl dispatch movewindow d", { repeating = true })
+-- Move a floating window by pixels, or a tiled one by its layout direction.
+local function move_active_window(keys, description, direction, x, y)
+    hl.bind(keys, function()
+        local window = hl.get_active_window()
+        if not window then return end
+        if window.floating then
+            hl.dispatch(hl.dsp.window.move({ x = x, y = y, relative = true }))
+        else
+            hl.dispatch(hl.dsp.window.move({ direction = direction }))
+        end
+    end, opts(description, { repeating = true }))
+end
+
+move_active_window("SUPER + SHIFT + CTRL + left", "Move active window left", "left", -30, 0)
+move_active_window("SUPER + SHIFT + CTRL + right", "Move active window right", "right", 30, 0)
+move_active_window("SUPER + SHIFT + CTRL + up", "Move active window up", "up", 0, -30)
+move_active_window("SUPER + SHIFT + CTRL + down", "Move active window down", "down", 0, 30)
 
 -- TODO: Integrate Caelestia properly.
 -- TODO: set Caelestia window rules in windowrules.lua.
@@ -69,18 +67,21 @@ command("SUPER + Space", "Open Noctalias launcher", "noctalia msg panel-toggle l
 command("SUPER + Comma", "Open Noctalias settings menu", "noctalia msg settings-toggle")
 command("CTRL + ALT + Delete", "Open session menu", "noctalia msg panel-toggle session")
 -- Misc.
-dispatch("SUPER + SHIFT + P", "Show all windows", "global", "caelestia:showall") -- TODO: remove this or change to DMS.
+hl.bind("SUPER + SHIFT + P", hl.dsp.global("caelestia:showall"), opts("Show all windows")) -- TODO: remove this or change to DMS.
 command("SUPER + L", "Lock screen", "noctalia msg session lock")
 command("switch:off:Lid Switch", "Lock screen when lid closes", "noctalia msg session lock", { locked = true })
 -- Switch focus to the previously focused window (Alt + Tab behavior).
-dispatch("ALT + Tab", "Switch focus to previously focused window", "focuscurrentorlast")
+hl.bind("ALT + Tab", function()
+    local previous = hl.get_last_window()
+    if previous then hl.dispatch(hl.dsp.focus({ window = previous })) end
+end, opts("Switch focus to previously focused window"))
 -- Discord/Vesktop/Equibop push-to-talk.
-dispatch("F12", "Discord/Vesktop Push-To-Talk", "pass", "class:^(equibop|discord|vesktop)")
+hl.bind("F12", hl.dsp.pass({ window = "class:^(equibop|discord|vesktop)" }), opts("Discord/Vesktop Push-To-Talk"))
 -- Voice Dictation Toggle with voxtype.
 command("SUPER + D", "Voice Dictation Toggle (voxtype)", "voxtype record toggle --clipboard")
 -- Restore lock. TODO: why is it needed? Change to DMS one.
 command("SUPER + ALT + L", "Restore Caelestia shell", V.caelestia_starter, { locked = true })
-dispatch("SUPER + ALT + L", "Lock screen (restore)", "global", "caelestia:lock", { locked = true })
+hl.bind("SUPER + ALT + L", hl.dsp.global("caelestia:lock"), opts("Lock screen (restore)", { locked = true }))
 
 -- Media.
 -- TODO: make variables for all DMS commands so they can be changed later.
@@ -102,23 +103,27 @@ hl.bind("SUPER + right", hl.dsp.focus({ direction = "right" }), opts("Move focus
 hl.bind("SUPER + up", hl.dsp.focus({ direction = "up" }), opts("Move focus up"))
 hl.bind("SUPER + down", hl.dsp.focus({ direction = "down" }), opts("Move focus down"))
 -- Move/resize window with mouse.
-dispatch("SUPER + mouse:272", "Move window with mouse", "movewindow", nil, { mouse = true })
-dispatch("SUPER + Z", "Move window with Z key", "movewindow", nil, { mouse = true })
-dispatch("SUPER + mouse:273", "Resize window with mouse", "resizewindow", nil, { mouse = true })
-dispatch("SUPER + X", "Resize window with X key", "resizewindow", nil, { mouse = true })
+hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), opts("Move window with mouse", { mouse = true }))
+hl.bind("SUPER + Z", hl.dsp.window.drag(), opts("Move window with Z key", { mouse = true }))
+hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), opts("Resize window with mouse", { mouse = true }))
+hl.bind("SUPER + X", hl.dsp.window.resize(), opts("Resize window with X key", { mouse = true }))
 -- Resize window with keyboard.
-dispatch("SUPER + SHIFT + left", "Resize window left", "resizeactive", "-1% 0", { repeating = true })
-dispatch("SUPER + SHIFT + right", "Resize window right", "resizeactive", "1% 0", { repeating = true })
-dispatch("SUPER + SHIFT + up", "Resize window up", "resizeactive", "0 -1%", { repeating = true })
-dispatch("SUPER + SHIFT + down", "Resize window down", "resizeactive", "0 1%", { repeating = true })
-dispatch("CTRL + SUPER + Backslash", "Center window", "centerwindow", "1")
-dispatch("CTRL + SUPER + ALT + Backslash", "Resize window to 55% x 70%", "resizeactive", "exact 55% 70%")
-dispatch("CTRL + SUPER + ALT + Backslash", "Center resized window", "centerwindow", "1")
+hl.bind("SUPER + SHIFT + left", hl.dsp.window.resize({ x = -1, y = 0, relative = true }), opts("Resize window left", { repeating = true }))
+hl.bind("SUPER + SHIFT + right", hl.dsp.window.resize({ x = 1, y = 0, relative = true }), opts("Resize window right", { repeating = true }))
+hl.bind("SUPER + SHIFT + up", hl.dsp.window.resize({ x = 0, y = -1, relative = true }), opts("Resize window up", { repeating = true }))
+hl.bind("SUPER + SHIFT + down", hl.dsp.window.resize({ x = 0, y = 1, relative = true }), opts("Resize window down", { repeating = true }))
+hl.bind("CTRL + SUPER + Backslash", hl.dsp.window.center(), opts("Center window"))
+hl.bind("CTRL + SUPER + ALT + Backslash", function()
+    local monitor = hl.get_active_monitor()
+    if not monitor then return end
+    hl.dispatch(hl.dsp.window.resize({ x = math.floor(monitor.width * 0.55), y = math.floor(monitor.height * 0.70) }))
+    hl.dispatch(hl.dsp.window.center())
+end, opts("Resize window to 55% x 70% and center it"))
 command("SUPER + ALT + Backslash", "Picture-in-picture mode", "caelestia resizer pip")
-dispatch("SUPER + P", "Pin window", "pin")
+hl.bind("SUPER + P", hl.dsp.window.pin(), opts("Pin window"))
 hl.bind("SUPER + F", hl.dsp.window.fullscreen(), opts("Fullscreen window"))
 hl.bind("SUPER + ALT + F", hl.dsp.window.fullscreen({ mode = "maximized" }), opts("Fullscreen with borders"))
-dispatch("SUPER + ALT + Space", "Toggle floating window", "togglefloating")
+hl.bind("SUPER + ALT + Space", hl.dsp.window.float({ action = "toggle" }), opts("Toggle floating window"))
 hl.bind("SUPER + Q", hl.dsp.window.close(), opts("Close window"))
 
 -- Apps.
@@ -159,33 +164,35 @@ command("SUPER + K", "Show key bindings", "~/.config/hypr/scripts/walker-keybind
 -- ===================== Omarchy keybinds moved here =====================
 -- ========= Tiling =========
 -- TAB between workspaces. TODO: good keybinds.
-dispatch("SUPER + TAB", "Next workspace", "workspace", "e+1")
-dispatch("SUPER + SHIFT + TAB", "Previous workspace", "workspace", "e-1")
-dispatch("SUPER + CTRL + TAB", "Former workspace", "workspace", "previous")
+hl.bind("SUPER + TAB", hl.dsp.focus({ workspace = "e+1" }), opts("Next workspace"))
+hl.bind("SUPER + SHIFT + TAB", hl.dsp.focus({ workspace = "e-1" }), opts("Previous workspace"))
+hl.bind("SUPER + CTRL + TAB", hl.dsp.focus({ workspace = "previous" }), opts("Former workspace"))
 -- TODO: try out groups.
 -- Toggle groups.
-dispatch("SUPER + G", "Toggle window grouping", "togglegroup")
-dispatch("SUPER + ALT + G", "Move active window out of group", "moveoutofgroup")
+hl.bind("SUPER + G", hl.dsp.group.toggle(), opts("Toggle window grouping"))
+hl.bind("SUPER + ALT + G", hl.dsp.window.move({ out_of_group = true }), opts("Move active window out of group"))
 -- Join groups.
 for key, direction in pairs({ LEFT = "l", RIGHT = "r", UP = "u", DOWN = "d" }) do
-    dispatch("SUPER + ALT + " .. key, "Move window to group on " .. direction, "moveintogroup", direction)
+    hl.bind("SUPER + ALT + " .. key, hl.dsp.window.move({ into_group = direction }), opts("Move window to group on " .. direction))
 end
 -- Navigate a single set of grouped windows.
-dispatch("SUPER + ALT + TAB", "Next window in group", "changegroupactive", "f")
-dispatch("SUPER + ALT + SHIFT + TAB", "Previous window in group", "changegroupactive", "b")
+hl.bind("SUPER + ALT + TAB", hl.dsp.group.next(), opts("Next window in group"))
+hl.bind("SUPER + ALT + SHIFT + TAB", hl.dsp.group.prev(), opts("Previous window in group"))
 -- Window navigation for grouped windows.
-dispatch("SUPER + CTRL + LEFT", "Move grouped window focus left", "changegroupactive", "b")
-dispatch("SUPER + CTRL + RIGHT", "Move grouped window focus right", "changegroupactive", "f")
+hl.bind("SUPER + CTRL + LEFT", hl.dsp.group.prev(), opts("Move grouped window focus left"))
+hl.bind("SUPER + CTRL + RIGHT", hl.dsp.group.next(), opts("Move grouped window focus right"))
 -- Scroll through a set of grouped windows with SUPER + ALT + scroll.
-dispatch("SUPER + ALT + mouse_down", "Next window in group", "changegroupactive", "f")
-dispatch("SUPER + ALT + mouse_up", "Previous window in group", "changegroupactive", "b")
+hl.bind("SUPER + ALT + mouse_down", hl.dsp.group.next(), opts("Next window in group"))
+hl.bind("SUPER + ALT + mouse_up", hl.dsp.group.prev(), opts("Previous window in group"))
 -- Activate window in a group by number.
-for i = 1, 5 do dispatch("SUPER + ALT + code:" .. (i + 9), "Switch to group window " .. i, "changegroupactive", i) end
+for i = 1, 5 do
+    hl.bind("SUPER + ALT + code:" .. (i + 9), hl.dsp.group.active({ index = i }), opts("Switch to group window " .. i))
+end
 -- XXX: Group ends.
 
 -- ========= Utilities =========
 -- Aesthetics. TODO: maybe change keybinds.
-command("SUPER + Backspace", "Toggle window transparency", "hyprctl dispatch setprop \"address:$(hyprctl activewindow -j | jq -r '.address')\" opaque toggle")
+hl.bind("SUPER + Backspace", hl.dsp.window.set_prop({ prop = "opaque", value = "toggle" }), opts("Toggle window transparency"))
 command("SUPER + SHIFT + Backspace", "Toggle workspace gaps", "omarchy-hyprland-workspace-toggle-gaps")
 -- Toggle nightlight. TODO: useful; remove Omarchy.
 command("SUPER + CTRL + N", "Toggle nightlight", "omarchy-toggle-nightlight")
