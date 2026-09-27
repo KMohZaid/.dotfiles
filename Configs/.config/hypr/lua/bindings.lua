@@ -77,8 +77,9 @@ hl.bind("ALT + Tab", function()
 end, opts("Switch focus to previously focused window"))
 -- Discord/Vesktop/Equibop push-to-talk.
 hl.bind("F12", hl.dsp.pass({ window = "class:^(equibop|discord|vesktop)" }), opts("Discord/Vesktop Push-To-Talk"))
--- Voice Dictation Toggle with voxtype.
-command("SUPER + D", "Voice Dictation Toggle (voxtype)", "voxtype record toggle --clipboard")
+-- Voice Dictation Toggle with handy.
+command("SUPER + D", "Voice Dictation Toggle (handy)", "handy --toggle-transcription")
+command("SUPER + SHIFT + D", "Voice Dictation Stop Switch (handy)", "handy --cancel")
 -- Restore lock. TODO: why is it needed? Change to DMS one.
 command("SUPER + ALT + L", "Restore Caelestia shell", V.caelestia_starter, { locked = true })
 hl.bind("SUPER + ALT + L", hl.dsp.global("caelestia:lock"), opts("Lock screen (restore)", { locked = true }))

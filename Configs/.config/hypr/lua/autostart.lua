@@ -4,7 +4,7 @@ hl.on("hyprland.start", function()
     for _, command in ipairs({
         "nm-applet",
         "uwsm-app -- sleep 2 && env GDK_SCALE=1 equibop &",
-        "uwsm-app -- voxtype --eager-processing", -- daemon: voice dictation
+        "uwsm-app -- handy --start-hidden", -- daemon: voice dictation
         "/usr/lib/polkit-kde-authentication-agent-1 || polkit-authentication-agent-1", -- polkit agent for authentication
         "sleep 3 && udiskie --appindicator -s -a -n --no-menu-checkbox-workaround", -- auto-mount with smart tray
         "noctalia", -- Noctalia Shell
