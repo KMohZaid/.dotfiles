@@ -4,12 +4,12 @@ local V = require("lua.variables")
 -- TODO: make a script that tries a list of commands if the first one fails.
 hl.workspace_rule({ workspace = "2", on_created_empty = V.browser })
 -- Editor workspace rule: auto-launch editor on special workspace Code.
-hl.workspace_rule({ workspace = "special:Code", on_created_empty = "app2unit -- " .. V.editor })
+hl.workspace_rule({ workspace = "special:Code" }) -- , on_created_empty = "app2unit -- " .. V.editor }) -- XXX: not auto open vscode so i can use C workspace for other things too
 
 local function rule(name, match, properties)
-    properties.name = name
-    properties.match = match
-    hl.window_rule(properties)
+	properties.name = name
+	properties.match = match
+	hl.window_rule(properties)
 end
 
 -- TODO: test window rules properly; some regexes are old and may not match all cases.

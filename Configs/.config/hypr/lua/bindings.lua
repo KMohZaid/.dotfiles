@@ -2,23 +2,27 @@ local V = require("lua.variables")
 
 -- Application bindings.
 local function opts(description, extra)
-    extra = extra or {}
-    extra.description = description
-    return extra
+	extra = extra or {}
+	extra.description = description
+	return extra
 end
 
 local function command(keys, description, value, extra)
-    hl.bind(keys, hl.dsp.exec_cmd(value), opts(description, extra))
+	hl.bind(keys, hl.dsp.exec_cmd(value), opts(description, extra))
 end
 
 -- ====================== My Custom ======================
 -- Switch workspaces with SUPER + [1-9].
 -- Move the active window to a workspace with SUPER + SHIFT + [1-9].
 for i = 1, 10 do
-    local key = tostring(i % 10)
-    hl.bind("SUPER + " .. key, hl.dsp.focus({ workspace = i }), opts("Switch to workspace " .. i))
-    hl.bind("SUPER + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }), opts("Move window to workspace " .. i))
-    hl.bind("SUPER + ALT + " .. key, hl.dsp.window.move({ workspace = i, silent = true }), opts("Move window to workspace " .. i .. " silently"))
+	local key = tostring(i % 10)
+	hl.bind("SUPER + " .. key, hl.dsp.focus({ workspace = i }), opts("Switch to workspace " .. i))
+	hl.bind("SUPER + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }), opts("Move window to workspace " .. i))
+	hl.bind(
+		"SUPER + ALT + " .. key,
+		hl.dsp.window.move({ workspace = i, silent = true }),
+		opts("Move window to workspace " .. i .. " silently")
+	)
 end
 
 -- Move/Switch to special workspace (scratchpad).
@@ -26,7 +30,11 @@ end
 hl.bind("SUPER + S", hl.dsp.workspace.toggle_special("magic"), opts("Toggle scratchpad workspace"))
 hl.bind("SUPER + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }), opts("Move window to scratchpad"))
 hl.bind("SUPER + M", hl.dsp.workspace.toggle_special("M"), opts("Toggle special workspace M"))
-hl.bind("SUPER + SHIFT + M", hl.dsp.window.move({ workspace = "special:M" }), opts("Move window to special workspace M"))
+hl.bind(
+	"SUPER + SHIFT + M",
+	hl.dsp.window.move({ workspace = "special:M" }),
+	opts("Move window to special workspace M")
+)
 
 -- Media control. Requires playerctl.
 command("XF86AudioNext", "Next media track", "playerctl next", { locked = true })
@@ -43,15 +51,17 @@ command("CTRL + SHIFT + Escape", "Open btop system monitor", "btop")
 
 -- Move a floating window by pixels, or a tiled one by its layout direction.
 local function move_active_window(keys, description, direction, x, y)
-    hl.bind(keys, function()
-        local window = hl.get_active_window()
-        if not window then return end
-        if window.floating then
-            hl.dispatch(hl.dsp.window.move({ x = x, y = y, relative = true }))
-        else
-            hl.dispatch(hl.dsp.window.move({ direction = direction }))
-        end
-    end, opts(description, { repeating = true }))
+	hl.bind(keys, function()
+		local window = hl.get_active_window()
+		if not window then
+			return
+		end
+		if window.floating then
+			hl.dispatch(hl.dsp.window.move({ x = x, y = y, relative = true }))
+		else
+			hl.dispatch(hl.dsp.window.move({ direction = direction }))
+		end
+	end, opts(description, { repeating = true }))
 end
 
 move_active_window("SUPER + SHIFT + CTRL + left", "Move active window left", "left", -30, 0)
@@ -72,8 +82,10 @@ command("SUPER + L", "Lock screen", "noctalia msg session lock")
 command("switch:off:Lid Switch", "Lock screen when lid closes", "noctalia msg session lock", { locked = true })
 -- Switch focus to the previously focused window (Alt + Tab behavior).
 hl.bind("ALT + Tab", function()
-    local previous = hl.get_last_window()
-    if previous then hl.dispatch(hl.dsp.focus({ window = previous })) end
+	local previous = hl.get_last_window()
+	if previous then
+		hl.dispatch(hl.dsp.focus({ window = previous }))
+	end
 end, opts("Switch focus to previously focused window"))
 -- Discord/Vesktop/Equibop push-to-talk.
 hl.bind("F12", hl.dsp.pass({ window = "class:^(equibop|discord|vesktop)" }), opts("Discord/Vesktop Push-To-Talk"))
@@ -109,16 +121,34 @@ hl.bind("SUPER + Z", hl.dsp.window.drag(), opts("Move window with Z key", { mous
 hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), opts("Resize window with mouse", { mouse = true }))
 hl.bind("SUPER + X", hl.dsp.window.resize(), opts("Resize window with X key", { mouse = true }))
 -- Resize window with keyboard.
-hl.bind("SUPER + SHIFT + left", hl.dsp.window.resize({ x = -1, y = 0, relative = true }), opts("Resize window left", { repeating = true }))
-hl.bind("SUPER + SHIFT + right", hl.dsp.window.resize({ x = 1, y = 0, relative = true }), opts("Resize window right", { repeating = true }))
-hl.bind("SUPER + SHIFT + up", hl.dsp.window.resize({ x = 0, y = -1, relative = true }), opts("Resize window up", { repeating = true }))
-hl.bind("SUPER + SHIFT + down", hl.dsp.window.resize({ x = 0, y = 1, relative = true }), opts("Resize window down", { repeating = true }))
+hl.bind(
+	"SUPER + SHIFT + left",
+	hl.dsp.window.resize({ x = -1, y = 0, relative = true }),
+	opts("Resize window left", { repeating = true })
+)
+hl.bind(
+	"SUPER + SHIFT + right",
+	hl.dsp.window.resize({ x = 1, y = 0, relative = true }),
+	opts("Resize window right", { repeating = true })
+)
+hl.bind(
+	"SUPER + SHIFT + up",
+	hl.dsp.window.resize({ x = 0, y = -1, relative = true }),
+	opts("Resize window up", { repeating = true })
+)
+hl.bind(
+	"SUPER + SHIFT + down",
+	hl.dsp.window.resize({ x = 0, y = 1, relative = true }),
+	opts("Resize window down", { repeating = true })
+)
 hl.bind("CTRL + SUPER + Backslash", hl.dsp.window.center(), opts("Center window"))
 hl.bind("CTRL + SUPER + ALT + Backslash", function()
-    local monitor = hl.get_active_monitor()
-    if not monitor then return end
-    hl.dispatch(hl.dsp.window.resize({ x = math.floor(monitor.width * 0.55), y = math.floor(monitor.height * 0.70) }))
-    hl.dispatch(hl.dsp.window.center())
+	local monitor = hl.get_active_monitor()
+	if not monitor then
+		return
+	end
+	hl.dispatch(hl.dsp.window.resize({ x = math.floor(monitor.width * 0.55), y = math.floor(monitor.height * 0.70) }))
+	hl.dispatch(hl.dsp.window.center())
 end, opts("Resize window to 55% x 70% and center it"))
 command("SUPER + ALT + Backslash", "Picture-in-picture mode", "caelestia resizer pip")
 hl.bind("SUPER + P", hl.dsp.window.pin(), opts("Pin window"))
@@ -128,9 +158,10 @@ hl.bind("SUPER + ALT + Space", hl.dsp.window.float({ action = "toggle" }), opts(
 hl.bind("SUPER + Q", hl.dsp.window.close(), opts("Close window"))
 
 -- Apps.
-command("SUPER + Return", "Terminal", "app2unit -- kitty --working-directory=\"$(omarchy-cmd-terminal-cwd)\"") -- TODO: remove Omarchy.
+command("SUPER + Return", "Terminal", 'app2unit -- kitty --working-directory="$(omarchy-cmd-terminal-cwd)"') -- TODO: remove Omarchy.
 hl.bind("SUPER + W", hl.dsp.focus({ workspace = "2" }), opts("Switch to browser workspace"))
 hl.bind("SUPER + C", hl.dsp.workspace.toggle_special("Code"), opts("Open editor Workspace"))
+hl.bind("SUPER + ALT + C", hl.dsp.window.move({ workspace = "special:Code" }), opts("Move window to scratchpad"))
 command("SUPER + E", "Open file explorer", "app2unit -- " .. V.file_explorer)
 command("CTRL + ALT + Escape", "Open btop in terminal", "kitty btop")
 command("CTRL + ALT + V", "Open audio control panel", "app2unit -- pavucontrol")
@@ -144,18 +175,42 @@ command("Print", "Capture full screen to clipboard", "flameshot full --clipboard
 command("SUPER + Print", "Capture region", "flameshot gui")
 command("SUPER + SHIFT + C", "Color picker", "hyprpicker -a")
 command("ALT + Print", "Capture active window to clipboard", "hyprshot -m window --clipboard-only")
-command("Super_L + Shift_L + Print", "Edit clipboard image in satty", "wl-paste -t image/png | GTK_THEME=Adwaita:dark satty --filename -")
+command(
+	"Super_L + Shift_L + Print",
+	"Edit clipboard image in satty",
+	"wl-paste -t image/png | GTK_THEME=Adwaita:dark satty --filename -"
+)
 -- Brightness.
 command("XF86MonBrightnessUp", "Increase brightness", "brightnessctl set +5%", { locked = true })
 command("XF86MonBrightnessDown", "Decrease brightness", "brightnessctl set 5%-", { locked = true })
 -- Volume.
 command("XF86AudioMicMute", "Toggle microphone mute", "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle", { locked = true })
 command("XF86AudioMute", "Toggle audio mute", "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", { locked = true })
-command("XF86AudioRaiseVolume", "Increase volume", V.volume_unmute_cmd .. "; wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ " .. V.volume_step .. "%+", { locked = true, repeating = true })
-command("XF86AudioLowerVolume", "Decrease volume", V.volume_unmute_cmd .. "; wpctl set-volume @DEFAULT_AUDIO_SINK@ " .. V.volume_step .. "%-", { locked = true, repeating = true })
+command(
+	"XF86AudioRaiseVolume",
+	"Increase volume",
+	V.volume_unmute_cmd .. "; wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ " .. V.volume_step .. "%+",
+	{ locked = true, repeating = true }
+)
+command(
+	"XF86AudioLowerVolume",
+	"Decrease volume",
+	V.volume_unmute_cmd .. "; wpctl set-volume @DEFAULT_AUDIO_SINK@ " .. V.volume_step .. "%-",
+	{ locked = true, repeating = true }
+)
 -- Precise 1% multimedia adjustments with Alt modifier.
-command("ALT + XF86AudioRaiseVolume", "Volume up precise", V.volume_unmute_cmd .. "; wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 1%+", { locked = true, repeating = true })
-command("ALT + XF86AudioLowerVolume", "Volume down precise", V.volume_unmute_cmd .. "; wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%-", { locked = true, repeating = true })
+command(
+	"ALT + XF86AudioRaiseVolume",
+	"Volume up precise",
+	V.volume_unmute_cmd .. "; wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 1%+",
+	{ locked = true, repeating = true }
+)
+command(
+	"ALT + XF86AudioLowerVolume",
+	"Volume down precise",
+	V.volume_unmute_cmd .. "; wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%-",
+	{ locked = true, repeating = true }
+)
 -- Clipboard, Emoji picker, Walker launcher, and menus.
 command("SUPER + V", "Clipboard manager", "noctalia msg panel-toggle clipboard")
 command("SUPER + Period", "Emoji/Symbols picker", "noctalia msg panel-toggle launcher /emo")
@@ -174,7 +229,11 @@ hl.bind("SUPER + G", hl.dsp.group.toggle(), opts("Toggle window grouping"))
 hl.bind("SUPER + ALT + G", hl.dsp.window.move({ out_of_group = true }), opts("Move active window out of group"))
 -- Join groups.
 for key, direction in pairs({ LEFT = "l", RIGHT = "r", UP = "u", DOWN = "d" }) do
-    hl.bind("SUPER + ALT + " .. key, hl.dsp.window.move({ into_group = direction }), opts("Move window to group on " .. direction))
+	hl.bind(
+		"SUPER + ALT + " .. key,
+		hl.dsp.window.move({ into_group = direction }),
+		opts("Move window to group on " .. direction)
+	)
 end
 -- Navigate a single set of grouped windows.
 hl.bind("SUPER + ALT + TAB", hl.dsp.group.next(), opts("Next window in group"))
@@ -187,13 +246,17 @@ hl.bind("SUPER + ALT + mouse_down", hl.dsp.group.next(), opts("Next window in gr
 hl.bind("SUPER + ALT + mouse_up", hl.dsp.group.prev(), opts("Previous window in group"))
 -- Activate window in a group by number.
 for i = 1, 5 do
-    hl.bind("SUPER + ALT + code:" .. (i + 9), hl.dsp.group.active({ index = i }), opts("Switch to group window " .. i))
+	hl.bind("SUPER + ALT + code:" .. (i + 9), hl.dsp.group.active({ index = i }), opts("Switch to group window " .. i))
 end
 -- XXX: Group ends.
 
 -- ========= Utilities =========
 -- Aesthetics. TODO: maybe change keybinds.
-hl.bind("SUPER + Backspace", hl.dsp.window.set_prop({ prop = "opaque", value = "toggle" }), opts("Toggle window transparency"))
+hl.bind(
+	"SUPER + Backspace",
+	hl.dsp.window.set_prop({ prop = "opaque", value = "toggle" }),
+	opts("Toggle window transparency")
+)
 command("SUPER + SHIFT + Backspace", "Toggle workspace gaps", "omarchy-hyprland-workspace-toggle-gaps")
 -- Toggle nightlight. TODO: useful; remove Omarchy.
 command("SUPER + CTRL + N", "Toggle nightlight", "omarchy-toggle-nightlight")
