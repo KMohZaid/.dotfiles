@@ -1,8 +1,13 @@
 local V = require("lua.variables")
 
--- Browser workspace rule: auto-launch browser on workspace 2.
+-- Browser workspace: auto-launch when workspace 2 is created empty.
 -- TODO: make a script that tries a list of commands if the first one fails.
-hl.workspace_rule({ workspace = "2", on_created_empty = V.browser })
+hl.on("workspace.created", function(workspace)
+	if workspace.name == "2" and workspace.is_empty then
+		hl.exec_cmd(V.browser)
+	end
+end)
+hl.workspace_rule({ workspace = "2" })
 -- Editor workspace rule: auto-launch editor on special workspace Code.
 hl.workspace_rule({ workspace = "special:Code" }) -- , on_created_empty = "app2unit -- " .. V.editor }) -- XXX: not auto open vscode so i can use C workspace for other things too
 
