@@ -174,7 +174,8 @@ command("CTRL + ALT + V", "Open audio control panel", "app2unit -- pavucontrol")
 command("Print", "Capture full screen to clipboard", "flameshot full --clipboard", { locked = true })
 command("SUPER + Print", "Capture region", "flameshot gui")
 command("SUPER + SHIFT + C", "Color picker", "hyprpicker -a")
-command("ALT + Print", "Capture active window to clipboard", "hyprshot -m window --clipboard-only")
+command("ALT + Print", "Capture last region to clipboard", "flameshot gui --last-region --clipboard --accept-on-select && hyprctl notify 3 2000 0 'Screenshot copied to clipboard'")
+command("SUPER + ALT + Print", "Capture active window to clipboard", "hyprshot -m window --clipboard-only")
 command(
 	"Super_L + Shift_L + Print",
 	"Edit clipboard image in satty",
