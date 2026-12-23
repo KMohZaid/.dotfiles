@@ -217,6 +217,7 @@ command("SUPER + V", "Clipboard manager", "noctalia msg panel-toggle clipboard")
 command("SUPER + Period", "Emoji/Symbols picker", "noctalia msg panel-toggle launcher /emo")
 command("ALT + Space", "Open walker launcher", "walker")
 command("SUPER + K", "Show key bindings", "~/.config/hypr/scripts/walker-keybinds")
+hl.bind("CTRL + Space", hl.dsp.global("menu.kando.Kando:example-menu"), opts("Open Kando menu"))
 
 -- ===================== Omarchy keybinds moved here =====================
 -- ========= Tiling =========
