@@ -71,6 +71,18 @@ rule("chat-workspace", { class = "^(equibop|discord|vesktop)$" }, { workspace = 
 rule("chat-no-initial-focus", { class = "^(equibop|discord|vesktop)$" }, { no_initial_focus = true })
 -- Editor workspace assignment.
 rule("editor-special-workspace", { class = "^(code)$" }, { workspace = "special:Code silent" })
+-- Kando pie menu.
+rule("kando", { class = "menu.kando.Kando", title = "Kando Menu" }, {
+	no_blur = true,
+	opaque = true,
+	move = { 0, 0 },
+	rounding = 0,
+	size = { "100%", "100%" },
+	border_size = 0,
+	no_anim = true,
+	float = true,
+	pin = true,
+})
 
 -- Enable touchpad gestures for changing workspaces.
 -- See https://wiki.hypr.land/configuring/gestures/
