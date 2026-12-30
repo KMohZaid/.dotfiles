@@ -15,6 +15,14 @@
 # line below.
 
 # ============================================================================
+# Setup Functions - Load user-facing setup commands
+# ============================================================================
+# This provides: zsh-setup, zsh-setup-verify, zsh-setup-doctor, etc.
+if [[ -f "$ZDOTDIR/setup.zsh" ]]; then
+    source "$ZDOTDIR/setup.zsh"
+fi
+
+# ============================================================================
 # Environment Variables
 # ============================================================================
 export XDG_CONFIG_HOME="$HOME/.config"
@@ -22,7 +30,9 @@ export VISUAL=nvim
 export EDITOR=nvim
 export LS_COLORS="$LS_COLORS:ow=1;34:tw=1;34:"
 export PATH="$PATH:$HOME/.local/bin:$HOME/.cargo/bin"
-export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
+if [[ -z "$SSH_AUTH_SOCK" && -n "${XDG_RUNTIME_DIR:-}" && -S "$XDG_RUNTIME_DIR/ssh-agent.socket" ]]; then
+    export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
+fi
 
 # ============================================================================
 # History
@@ -148,6 +158,51 @@ plugins=(git fzf fzf-tab zsh-syntax-highlighting zsh-autosuggestions zsh-history
 source $ZSH/oh-my-zsh.sh
 
 # ============================================================================
+# Setup Verification - Warn if setup incomplete
+# ============================================================================
+# Check if critical components are missing and warn the user.
+# Only checks if setup state file doesn't exist (to avoid slowdown on every start).
+_setup_check_warn() {
+    local state_file="${HOME}/.state.zsh-setup.completed"
+
+    # Skip check if setup is marked complete
+    if [[ -f "$state_file" ]]; then
+        return 0
+    fi
+
+    # Setup not complete - check what's missing
+    local missing=()
+
+    # Check critical components
+    if ! command -v starship &>/dev/null; then
+        missing+=("starship")
+    fi
+    if ! command -v eza &>/dev/null; then
+        missing+=("eza")
+    fi
+    if ! command -v fzf &>/dev/null; then
+        missing+=("fzf")
+    fi
+
+    if [[ ${#missing[@]} -gt 0 ]]; then
+        echo ""
+        echo "\033[1;33m⚠ Warning: Some tools are not installed: ${(j:, :)missing}\033[0m"
+        echo "Run \033[1mzsh-setup\033[0m to install missing components."
+        echo "Run \033[1mzsh-setup-verify\033[0m to see detailed status."
+        echo ""
+    else
+        # Everything is installed but state file is missing - create it
+        if [[ -f "$ZDOTDIR/setup.zsh" ]]; then
+            source "$ZDOTDIR/setup.zsh" 2>/dev/null
+            _setup_mark_complete 2>/dev/null
+        fi
+    fi
+}
+
+# Only show warning in interactive shells
+[[ -o interactive ]] && _setup_check_warn
+
+# ============================================================================
 # Git abbreviations via zsh-abbr — import OMZ's git aliases (loaded
 # above) into zsh-abbr once. After the first run this is a no-op (the
 # abbreviations persist across sessions in zsh-abbr's own store), so
@@ -226,10 +281,11 @@ bindkey '^[[B' history-substring-search-down
 # Uses _USER_ (not _SESSION_) since `abbr import-aliases` creates
 # user-scope abbreviations by default (no -S flag was passed above).
 # ============================================================================
-if (( ${#ABBR_REGULAR_USER_ABBREVIATIONS} )); then
+if (( ${#ABBR_REGULAR_USER_ABBREVIATIONS} || ${#ABBR_REGULAR_SESSION_ABBREVIATIONS} )); then
     ZSH_HIGHLIGHT_HIGHLIGHTERS+=(regexp)
     typeset -A ZSH_HIGHLIGHT_REGEXP
-    _abbr_keys=(${(Qk)ABBR_REGULAR_USER_ABBREVIATIONS})
+    _abbr_keys=(${(Qk)ABBR_REGULAR_USER_ABBREVIATIONS} ${(Qk)ABBR_REGULAR_SESSION_ABBREVIATIONS})
+    _abbr_keys=(${(u)_abbr_keys})
     _abbr_pattern="${(j:|:)_abbr_keys}"
     ZSH_HIGHLIGHT_REGEXP+=('^[[:blank:][:space:]]*('"$_abbr_pattern"')$' 'fg=green')
     unset _abbr_keys _abbr_pattern
@@ -260,18 +316,25 @@ ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=8'
 # ============================================================================
 # Shell Aliases
 # ============================================================================
-alias l='ll'
-alias ld='eza -lhD --icons=auto'
-alias ll='eza -lha --icons=auto --sort=name --group-directories-first'
-alias ls='eza -1 --icons -a --group-directories-first'
-alias lt='eza --icons=auto --tree'
+if command -v eza &>/dev/null; then
+    alias l='ll'
+    alias ld='eza -lhD --icons=auto'
+    alias ll='eza -lha --icons=auto --sort=name --group-directories-first'
+    alias ls='eza -1 --icons -a --group-directories-first'
+    alias lt='eza --icons=auto --tree'
+else
+    alias l='ls -lah'
+    alias ll='ls -lah'
+fi
 # NOTE: eza doesn't understand ls-style flags like --color=tty (that
 # errors with `eza: Option --color has no "tty" setting`) — eza only
 # accepts --color=always/auto/never. If a script or muscle memory
 # pipes ls-flag syntax through these aliases, that's the cause. Not a
 # reason to drop the aliases though — just don't mix ls flags in here.
-alias vim='nvim'
-alias nano='nvim'
+if command -v nvim &>/dev/null; then
+    alias vim='nvim'
+    alias nano='nvim'
+fi
 alias tmux='tmux -u' # start tmux with unicode support
 
 
@@ -338,7 +401,7 @@ display_pokemon_fastfetch() {
 #[[ -o interactive ]] && display_pokemon_fastfetch
 
 # Initialize starship prompt
-eval "$(starship init zsh)"
+command -v starship &>/dev/null && eval "$(starship init zsh)"
 
 # ============================================================================
 # Use Python Venv properly, also auto load user home venv
@@ -352,9 +415,14 @@ eval "$(starship init zsh)"
 #fi
 
 # pnpm
-export PNPM_HOME="/home/waifu/.local/share/pnpm"
+export PNPM_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/pnpm"
 case ":$PATH:" in
   *":$PNPM_HOME:"*) ;;
   *) export PATH="$PNPM_HOME:$PATH" ;;
 esac
 # pnpm end
+
+[ -f "$HOME/.profile" ] && emulate sh -c "source "$HOME/.profile""
+
+# Machine-specific overrides (never tracked in git)
+[[ -f "$HOME/.zshrc.local" ]] && source "$HOME/.zshrc.local"
