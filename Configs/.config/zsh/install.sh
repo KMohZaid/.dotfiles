@@ -139,7 +139,7 @@ run_bootstrap() {
     if [[ -f "$ZDOTDIR/setup.zsh" ]]; then
         local boot_args=""
         $QUICK_MODE && boot_args="--quick"
-        ZDOTDIR="$ZDOTDIR" zsh -c "source '$ZDOTDIR/setup.zsh' && _run_bootstrap $boot_args"
+        ZSH_SKIP_AUTO_BOOTSTRAP=1 ZDOTDIR="$ZDOTDIR" zsh --no-rcs -c "source '$ZDOTDIR/setup.zsh' && _run_bootstrap $boot_args"
         success "Bootstrap completed"
     else
         error "setup.zsh not found at $ZDOTDIR/setup.zsh"
