@@ -4,7 +4,9 @@
 # ============================================================================
 #
 # Install on a fresh Arch Linux, Debian/Ubuntu, or Termux system:
-#   curl -fsSL https://raw.githubusercontent.com/KMohZaid/.dotfiles/new_journey_arch/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/KMohZaid/.dotfiles/refs/heads/new_journey_arch/install.sh | bash
+#
+# Standard install links: zsh, starship.toml, fastfetch, btop, ruff
 #
 # Options (pass via `bash -s -- <flags>`):
 #   --quick   Skip optional extras (pokemon-colorscripts, cargo trashy)
@@ -73,7 +75,11 @@ sync_repo() {
             mv "$DOTFILES_DIR" "$bkp"
         fi
         info "Cloning $DOTFILES_REPO (branch: $DOTFILES_BRANCH) -> $DOTFILES_DIR"
-        git clone --branch "$DOTFILES_BRANCH" "$DOTFILES_REPO" "$DOTFILES_DIR"
+        if $LINK_ALL; then
+            git clone --branch "$DOTFILES_BRANCH" --recurse-submodules "$DOTFILES_REPO" "$DOTFILES_DIR"
+        else
+            git clone --branch "$DOTFILES_BRANCH" "$DOTFILES_REPO" "$DOTFILES_DIR"
+        fi
     fi
     success "Dotfiles ready at $DOTFILES_DIR"
 }

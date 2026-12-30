@@ -284,11 +284,18 @@ _install_pokemon_colorscripts() {
             fi
             ;;
         debian)
-            # Manual installation from source
+            # Manual installation from source (falls back to ~/.local when sudo isn't passwordless)
             rm -rf "$temp_dir"
-            git clone https://gitlab.com/phoneybadger/pokemon-colorscripts.git "$temp_dir"
+            git clone --depth=1 https://gitlab.com/phoneybadger/pokemon-colorscripts.git "$temp_dir"
             cd "$temp_dir"
-            sudo ./install.sh 2>/dev/null || ./install.sh
+            if sudo -n true 2>/dev/null; then
+                sudo ./install.sh
+            else
+                mkdir -p "$HOME/.local/bin" "$HOME/.local/opt"
+                sed -i "s|/usr/local/bin|$HOME/.local/bin|g" install.sh
+                sed -i "s|/usr/local/opt|$HOME/.local/opt|g" install.sh
+                ./install.sh
+            fi
             cd - >/dev/null
             rm -rf "$temp_dir"
             ;;
@@ -334,7 +341,7 @@ _run_bootstrap() {
     case "$os_type" in
         arch)
             echo "Installing core packages..."
-            _install_arch zsh git curl fzf jq eza fastfetch
+            _install_arch zsh git curl fzf jq eza fastfetch btop
 
             # Trashy (optional, from AUR or cargo)
             if ! $quick_mode && ! command -v trashy &>/dev/null; then
@@ -350,7 +357,7 @@ _run_bootstrap() {
 
         debian)
             echo "Installing core packages..."
-            _install_debian zsh git curl fzf jq
+            _install_debian zsh git curl fzf jq btop
 
             # eza - prefer apt if available in repo, else cargo
             if ! command -v eza &>/dev/null; then
@@ -394,7 +401,7 @@ _run_bootstrap() {
 
         termux)
             echo "Installing core packages..."
-            _install_termux zsh git curl fzf jq
+            _install_termux zsh git curl fzf jq btop
 
             # Prefer Termux packages over compiling via cargo
             if ! command -v eza &>/dev/null; then
@@ -529,7 +536,7 @@ zsh-setup-verify() {
 
     # CLI tools
     echo "$(_setup_bold "CLI Tools:")"
-    local cli_tools=(starship eza fzf jq fastfetch trashy pokemon-colorscripts)
+    local cli_tools=(starship eza fzf jq fastfetch btop trashy pokemon-colorscripts)
     for tool in "${cli_tools[@]}"; do
         if _check_command "$tool"; then
             echo "  $(_setup_green "✓") $tool"

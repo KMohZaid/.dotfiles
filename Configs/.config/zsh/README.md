@@ -13,38 +13,57 @@ A fully automated, cross-platform zsh configuration that works on Arch Linux, De
   - `fzf-tab` - Replace tab completion with fzf
   - `zsh-abbr` - Fish-like abbreviations (imports OMZ git aliases)
   - `zsh-history-substring-search` - Fish-like history search
-- **Modern tools**: eza (ls replacement), fzf, jq, fastfetch, trashy
+- **Standard portable configs**: links `zsh`, `starship.toml`, `fastfetch`, `btop`, and `ruff`
+- **Modern tools**: `eza` (`ls` replacement), `fzf`, `jq`, `fastfetch`, `btop`, `trashy` (safer `rm` alias), `pokemon-colorscripts`
 - **Git abbreviations**: All Oh My Zsh git aliases as expandable abbreviations
 
-## Quick Install
+## Install Types
 
-### One-command setup on a new system (`curl`)
+### 1. Standard Install (Recommended — Desktop, VPS & Termux)
+
+Links all portable configs (`zsh`, `starship.toml`, `fastfetch`, `btop`, `ruff`) and installs the full toolchain including `trashy` (`rm` alias), `fastfetch`, `btop`, and `pokemon-colorscripts`:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/KMohZaid/.dotfiles/new_journey_arch/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/KMohZaid/.dotfiles/refs/heads/new_journey_arch/install.sh | bash
 ```
 
-Flags can be passed with `bash -s --`:
-```bash
-# Fast server/minimal install (skips optional pokemon-colorscripts & cargo trashy)
-curl -fsSL https://raw.githubusercontent.com/KMohZaid/.dotfiles/new_journey_arch/install.sh | bash -s -- --quick
+### 2. Quick / Minimal Install (`--quick`)
 
-# Full desktop install (also symlinks all Configs/.config/* on Arch desktop)
-curl -fsSL https://raw.githubusercontent.com/KMohZaid/.dotfiles/new_journey_arch/install.sh | bash -s -- --all
+Links the same portable configs (`zsh`, `starship.toml`, `fastfetch`, `btop`, `ruff`) and installs core tools (`zsh`, Oh My Zsh, all 5 plugins, `starship`, `eza`, `fzf`, `jq`, `fastfetch`, `btop`), skipping `pokemon-colorscripts` and `cargo install trashy`:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/KMohZaid/.dotfiles/refs/heads/new_journey_arch/install.sh | bash -s -- --quick
 ```
 
-### From an existing clone
+### 3. Full Desktop Install (`--all` — Arch Linux / Hyprland)
+
+Links every config under `Configs/.config/*` via `setup-config-symlinks.sh` and runs the standard zsh setup:
 
 ```bash
-~/.dotfiles/Configs/.config/zsh/install.sh
+curl -fsSL https://raw.githubusercontent.com/KMohZaid/.dotfiles/refs/heads/new_journey_arch/install.sh | bash -s -- --all
+```
+
+### 4. Non-Interactive (`--yes`)
+
+Combine `--yes` with any mode to accept defaults without prompts:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/KMohZaid/.dotfiles/refs/heads/new_journey_arch/install.sh | bash -s -- --yes
+```
+
+### 5. From an Existing Clone
+
+```bash
+~/.dotfiles/Configs/.config/zsh/install.sh          # Standard
+~/.dotfiles/Configs/.config/zsh/install.sh --quick  # Quick
 ```
 
 The installer will:
-1. Link the zsh config to `~/.config/zsh`
-2. Detect your OS (Arch/Debian/Termux)
-3. Install all dependencies (zsh, oh-my-zsh, starship, eza, fzf, etc.)
-4. Set up custom zsh plugins
-5. Optionally set zsh as your default shell
+1. Link `zsh`, `.zshenv`, `.zshrc`, `starship.toml`, `fastfetch`, `btop`, and `ruff`
+2. Detect your OS (Arch/Debian/Termux) and architecture (`amd64`/`arm64`)
+3. Install dependencies (`zsh`, Oh My Zsh, `starship`, `eza`, `fzf`, `jq`, `fastfetch`, `btop`, `trashy`, `pokemon-colorscripts`)
+4. Set up all custom zsh plugins
+5. Optionally set `zsh` as your default shell
 
 ### Manual steps (if installer doesn't work)
 
@@ -146,9 +165,10 @@ This means:
 | eza | Better `ls` | System package / cargo |
 | fzf | Fuzzy finder | System package |
 | jq | JSON processor | System package |
-| fastfetch | System info | System package / GitHub |
-| trashy | Trash CLI (safer rm) | AUR / cargo |
-| pokemon-colorscripts | Pokemon ASCII art (optional) | AUR / source |
+| fastfetch | System info (with custom config) | System package / GitHub |
+| btop | System monitor (with custom config) | System package |
+| trashy | Trash CLI (safer `rm` alias) | AUR / cargo |
+| pokemon-colorscripts | Pokemon ASCII art | AUR / source |
 
 ## Configuration Files
 

@@ -60,15 +60,18 @@ link_item() {
 }
 
 link_config() {
-    info "Linking zsh and starship configuration files..."
+    info "Linking standard portable configuration files (zsh, starship, fastfetch, btop, ruff)..."
 
     link_item "$SCRIPT_DIR" "$ZDOTDIR" "$ZDOTDIR"
     link_item "$ZDOTDIR/.zshenv" "$HOME/.zshenv" "~/.zshenv"
     link_item "$ZDOTDIR/.zshrc" "$HOME/.zshrc" "~/.zshrc"
 
-    if [[ -f "$DOTFILES_CONFIG_DIR/starship.toml" ]]; then
-        link_item "$DOTFILES_CONFIG_DIR/starship.toml" "$HOME/.config/starship.toml" "~/.config/starship.toml"
-    fi
+    local std_configs=(starship.toml fastfetch btop ruff)
+    for cfg in "${std_configs[@]}"; do
+        if [[ -e "$DOTFILES_CONFIG_DIR/$cfg" ]]; then
+            link_item "$DOTFILES_CONFIG_DIR/$cfg" "$HOME/.config/$cfg" "~/.config/$cfg"
+        fi
+    done
 }
 
 detect_os() {
