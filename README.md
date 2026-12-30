@@ -1,8 +1,27 @@
 # Dotfiles
 
-Cross-platform dotfiles for **Arch Linux** (desktop), **Debian/Ubuntu** (x86_64 & ARM64 servers/VPS), and **Termux** (Android).
+Cross-platform dotfiles for **Arch Linux** (desktop/laptop), **Debian/Ubuntu** (x86_64 & ARM64 servers/VPS), and **Termux** (Android).
 
 Active branch: `new_journey_arch`
+
+---
+
+## Setup User `waifu` in New System
+
+Run this first on a fresh Linux VPS or laptop (e.g. Oracle Cloud's passwordless `ubuntu` user or `root`). Automatically skipped on Android/Termux.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/KMohZaid/.dotfiles/refs/heads/new_journey_arch/setup_user.sh | bash
+```
+
+**What this does:**
+1. Creates user `waifu` via `sudo` (if not already present) with home `/home/waifu`
+2. Prompts you to set `waifu`'s password (password-protected `sudo`, no `NOPASSWD:ALL`)
+3. Adds `waifu` to `sudo` (Debian/Ubuntu) or `wheel` (Arch), plus `users` and `docker` (if present)
+4. Copies your existing SSH `authorized_keys` to `/home/waifu/.ssh/authorized_keys` so `ssh waifu@<host>` works immediately
+5. Sets `waifu` as default user where applicable (e.g. WSL) and logs you straight into a `waifu` shell
+
+> Note: If you run `install.sh` directly as `ubuntu` or `root` on Linux, it automatically invokes `setup_user.sh` and re-runs itself as `waifu` (pass `--no-user-setup` to stay on the current user, or `--user <name>` to pick another name).
 
 ---
 
@@ -10,77 +29,91 @@ Active branch: `new_journey_arch`
 
 ### 1. Standard Install (Recommended — Desktop, VPS & Termux)
 
-Best default for any new machine (Arch, Ubuntu/Debian VPS, or Termux). Links all portable shell/CLI/LSP configs and installs the full standard toolchain — including `trashy` (safer `rm` alias), `fastfetch`, `btop`, and `pokemon-colorscripts`.
+Full cross-platform setup. On Linux, ensures you're running as `waifu`, installs system/dev runtimes (Docker, Tailscale, Node.js/npm, Bun), links all portable configs, and installs the full zsh toolchain (`trashy`, `fastfetch`, `btop`, `pokemon-colorscripts`). On Android/Termux, skips user creation, Docker, Tailscale, and Bun cleanly.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/KMohZaid/.dotfiles/refs/heads/new_journey_arch/install.sh | bash
 ```
 
-**What gets linked:**
+**Configs linked:**
 - `~/.config/zsh`, `~/.zshenv`, `~/.zshrc` (Oh My Zsh + custom plugins + git abbreviations)
 - `~/.config/starship.toml` (minimal Starship prompt)
 - `~/.config/fastfetch` (custom Fastfetch layout & artwork)
 - `~/.config/btop` (btop theme & keybinds)
 - `~/.config/ruff` (preferred Python Ruff linter/formatter/LSP config)
 
-**What gets installed:**
+**Packages & tools installed:**
+- **System & runtimes** (Linux; Termux installs Node.js only):
+  - **Docker & Docker Compose** (Arch: `pacman`, Debian/Ubuntu: `get.docker.com`), enables `docker` service, adds `waifu` to `docker` group
+  - **Tailscale** (Arch: `pacman`, Debian/Ubuntu: `tailscale.com/install.sh`), enables `tailscaled`
+  - **Node.js & npm** (Arch: `pacman`, Debian/Ubuntu: NodeSource 24.x with `apt` fallback, Termux: `pkg`)
+  - **Bun** (Arch: `pacman` / AUR fallback, Debian/Ubuntu: `bun.sh/install` into `~/.bun/bin`, auto-added to `PATH`)
 - **Shell & plugins**: `zsh`, Oh My Zsh, `zsh-syntax-highlighting`, `zsh-autosuggestions`, `fzf-tab`, `zsh-abbr`, `zsh-history-substring-search`
 - **CLI tools**: `git`, `curl`, `starship`, `eza`, `fzf`, `jq`, `fastfetch`, `btop`, `trashy` (aliased to `rm`), `pokemon-colorscripts`
 
 ---
 
-### 2. Quick / Minimal Install (`--quick`)
+### 2. Quick Install (`--quick`)
 
-Fast setup for lightweight or temporary servers where you don't want to compile Rust crates (`trashy`) or clone `pokemon-colorscripts`.
+Same standard configs and system tools, but skips compiling `trashy` via Cargo and cloning `pokemon-colorscripts` for faster setup.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/KMohZaid/.dotfiles/refs/heads/new_journey_arch/install.sh | bash -s -- --quick
 ```
 
-**What gets linked:**
-- Same standard portable configs (`zsh`, `starship.toml`, `fastfetch`, `btop`, `ruff`).
+---
 
-**What gets installed:**
-- Same core shell, Oh My Zsh, all 5 zsh plugins, `starship`, `eza`, `fzf`, `jq`, `fastfetch`, and `btop`.
-- **Skips**: `pokemon-colorscripts` and `cargo install trashy`.
+### 3. Shell-Only Install (`--shell-only`)
+
+Links standard portable configs (`zsh`, `starship.toml`, `fastfetch`, `btop`, `ruff`) and installs shell/CLI tools **without** installing Docker, Tailscale, Node.js, or Bun.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/KMohZaid/.dotfiles/refs/heads/new_journey_arch/install.sh | bash -s -- --shell-only
+```
+
+> Combine with `--quick` (`--shell-only --quick`) for the fastest minimal shell install.
 
 ---
 
-### 3. Full Desktop Install (`--all` — Arch Linux / Hyprland)
+### 4. Full Desktop Install (`--all` — Arch Linux / Hyprland)
 
-For a full Arch Linux desktop machine. Links **every** config under `Configs/.config/` (Hyprland, Waybar, Ghostty, Kitty, Neovim, Tmux, Zed, Walker, Caelestia, Fish, Git, plus all standard configs) and runs the standard zsh bootstrap.
+For a full Arch Linux desktop/laptop. Links **every** config under `Configs/.config/` via `setup-config-symlinks.sh` (Hyprland, Waybar, Ghostty, Kitty, Neovim, Tmux, Zed, Walker, Caelestia, Fish, Git, plus all standard configs) alongside the standard setup.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/KMohZaid/.dotfiles/refs/heads/new_journey_arch/install.sh | bash -s -- --all
 ```
 
-> Tip: combine `--all --quick` if you want all desktop symlinks while skipping optional extras.
-
 ---
 
-### 4. Non-Interactive / Automated Install (`--yes`)
+### 5. Non-Interactive / Custom User Flags
 
-Pass `--yes` (or `-y`) with any install type to accept defaults (such as setting `zsh` as your default shell) without interactive prompts:
+Combine with any install type above:
 
 ```bash
+# Auto-accept prompts like chsh to zsh
 curl -fsSL https://raw.githubusercontent.com/KMohZaid/.dotfiles/refs/heads/new_journey_arch/install.sh | bash -s -- --yes
-curl -fsSL https://raw.githubusercontent.com/KMohZaid/.dotfiles/refs/heads/new_journey_arch/install.sh | bash -s -- --quick --yes
+
+# Keep current user instead of creating/switching to waifu
+curl -fsSL https://raw.githubusercontent.com/KMohZaid/.dotfiles/refs/heads/new_journey_arch/install.sh | bash -s -- --no-user-setup
 ```
 
 ---
 
-### 5. From an Existing Clone
+### 6. From an Existing Clone
 
 ```bash
 git clone --branch new_journey_arch --recurse-submodules https://github.com/KMohZaid/.dotfiles.git ~/.dotfiles
 
-# Standard install
+# System & dev tools (Docker, Tailscale, Node.js/npm, Bun)
+~/.dotfiles/scripts/install-system-tools.sh
+
+# Standard shell & portable configs
 ~/.dotfiles/Configs/.config/zsh/install.sh
 
-# Quick install
+# Quick shell & portable configs
 ~/.dotfiles/Configs/.config/zsh/install.sh --quick
 
-# Desktop-only: link all Configs/.config/*
+# Arch desktop: link all Configs/.config/*
 ~/.dotfiles/setup-config-symlinks.sh
 ```
 
@@ -96,7 +129,7 @@ Updates are **manual** (no background systemd timer or cron) so host-specific or
 # (or from inside zsh:)
 dotfiles-update
 
-# Also install any newly added dependencies
+# Also install any newly added zsh dependencies
 dotfiles-update --bootstrap
 dotfiles-update --bootstrap --quick
 
@@ -111,8 +144,6 @@ If a machine has uncommitted local changes, `update.sh` warns and skips `git pul
 Keep host-specific `PATH` additions, tokens, or local aliases out of git by putting them in `~/.zshrc.local` (automatically sourced at the end of `.zshrc` if present).
 
 ## Zsh Management Commands
-
-Once in `zsh`, these helper commands are available:
 
 | Command | Description |
 |---------|-------------|

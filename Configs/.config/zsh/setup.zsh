@@ -90,6 +90,18 @@ _detect_os() {
 # Package Installation Functions
 # ============================================================================
 
+_run_sudo() {
+    if [[ "$(id -u)" -eq 0 ]]; then
+        "$@"
+    elif sudo -n true 2>/dev/null; then
+        sudo "$@"
+    elif [[ -r /dev/tty ]]; then
+        sudo "$@" </dev/tty
+    else
+        sudo "$@"
+    fi
+}
+
 _install_arch() {
     local packages=("$@")
     echo "Installing packages on Arch: ${packages[*]}"
@@ -103,7 +115,7 @@ _install_arch() {
     done
 
     if [[ ${#missing[@]} -gt 0 ]]; then
-        sudo pacman -S --needed --noconfirm "${missing[@]}"
+        _run_sudo pacman -S --needed --noconfirm "${missing[@]}"
     fi
 }
 
@@ -114,7 +126,7 @@ _install_debian() {
     # Update package list if not done recently (check if cache is older than 1 day)
     if [[ ! -f /var/cache/apt/pkgcache.bin ]] || \
        [[ $(find /var/cache/apt/pkgcache.bin -mtime +1 2>/dev/null) ]]; then
-        sudo apt update
+        _run_sudo apt-get update
     fi
 
     # Check if any package is missing
@@ -126,7 +138,7 @@ _install_debian() {
     done
 
     if [[ ${#missing[@]} -gt 0 ]]; then
-        sudo apt install -y "${missing[@]}"
+        _run_sudo apt-get install -y "${missing[@]}"
     fi
 }
 
@@ -386,7 +398,7 @@ _run_bootstrap() {
                         local ff_url="https://github.com/fastfetch-cli/fastfetch/releases/latest/download/fastfetch-linux-${arch_deb}.deb"
                         local ff_deb="/tmp/fastfetch.deb"
                         if curl -fsSL "$ff_url" -o "$ff_deb"; then
-                            sudo dpkg -i "$ff_deb" || sudo apt-get install -f -y
+                            _run_sudo dpkg -i "$ff_deb" || _run_sudo apt-get install -f -y
                         fi
                         rm -f "$ff_deb"
                     fi
@@ -536,13 +548,19 @@ zsh-setup-verify() {
 
     # CLI tools
     echo "$(_setup_bold "CLI Tools:")"
-    local cli_tools=(starship eza fzf jq fastfetch btop trashy pokemon-colorscripts)
+    local cli_tools=(starship eza fzf jq fastfetch btop trashy pokemon-colorscripts docker tailscale node npm bun)
     for tool in "${cli_tools[@]}"; do
         if [[ "$tool" == "trashy" ]]; then
             if _check_command trashy || _check_command trash; then
                 echo "  $(_setup_green "✓") trashy"
             else
                 echo "  $(_setup_yellow "○") trashy (optional, not installed)"
+            fi
+        elif [[ "$tool" == "bun" ]]; then
+            if _check_command bun || [[ -x "$HOME/.bun/bin/bun" ]]; then
+                echo "  $(_setup_green "✓") bun"
+            else
+                echo "  $(_setup_yellow "○") bun (optional, not installed)"
             fi
         elif _check_command "$tool"; then
             echo "  $(_setup_green "✓") $tool"

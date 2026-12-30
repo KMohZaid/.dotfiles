@@ -422,6 +422,16 @@ case ":$PATH:" in
 esac
 # pnpm end
 
+# Bun (user-local installs & global packages)
+if [[ -d "$HOME/.bun/bin" ]]; then
+    export BUN_INSTALL="$HOME/.bun"
+    case ":$PATH:" in
+      *":$BUN_INSTALL/bin:"*) ;;
+      *) export PATH="$BUN_INSTALL/bin:$PATH" ;;
+    esac
+    [[ -s "$BUN_INSTALL/_bun" ]] && source "$BUN_INSTALL/_bun"
+fi
+
 [ -f "$HOME/.profile" ] && emulate sh -c "source "$HOME/.profile""
 
 # Machine-specific overrides (never tracked in git)

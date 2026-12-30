@@ -19,20 +19,36 @@ A fully automated, cross-platform zsh configuration that works on Arch Linux, De
 
 ## Install Types
 
+### 0. Setup User `waifu` in New System (Linux VPS / Laptop — Not Android)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/KMohZaid/.dotfiles/refs/heads/new_journey_arch/setup_user.sh | bash
+```
+
+Creates `waifu` via `sudo` with password-protected sudo, `docker` group membership, copied SSH `authorized_keys`, and logs in as `waifu`.
+
 ### 1. Standard Install (Recommended — Desktop, VPS & Termux)
 
-Links all portable configs (`zsh`, `starship.toml`, `fastfetch`, `btop`, `ruff`) and installs the full toolchain including `trashy` (`rm` alias), `fastfetch`, `btop`, and `pokemon-colorscripts`:
+Ensures `waifu` user on Linux, installs system/dev tools (Docker + Compose, Tailscale, Node.js/npm, Bun on Linux), links all portable configs (`zsh`, `starship.toml`, `fastfetch`, `btop`, `ruff`), and installs the full zsh toolchain including `trashy` (`rm` alias), `fastfetch`, `btop`, and `pokemon-colorscripts`:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/KMohZaid/.dotfiles/refs/heads/new_journey_arch/install.sh | bash
 ```
 
-### 2. Quick / Minimal Install (`--quick`)
+### 2. Quick Install (`--quick`)
 
-Links the same portable configs (`zsh`, `starship.toml`, `fastfetch`, `btop`, `ruff`) and installs core tools (`zsh`, Oh My Zsh, all 5 plugins, `starship`, `eza`, `fzf`, `jq`, `fastfetch`, `btop`), skipping `pokemon-colorscripts` and `cargo install trashy`:
+Same standard configs and system tools, skipping `pokemon-colorscripts` and `cargo install trashy`:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/KMohZaid/.dotfiles/refs/heads/new_journey_arch/install.sh | bash -s -- --quick
+```
+
+### 3. Shell-Only Install (`--shell-only`)
+
+Links portable configs and installs shell/CLI tools only (skips Docker, Tailscale, Node.js, Bun):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/KMohZaid/.dotfiles/refs/heads/new_journey_arch/install.sh | bash -s -- --shell-only
 ```
 
 ### 3. Full Desktop Install (`--all` — Arch Linux / Hyprland)
