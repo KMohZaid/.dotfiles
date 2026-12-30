@@ -29,7 +29,7 @@ Creates `waifu` via `sudo` with password-protected sudo, `docker` group membersh
 
 ### 1. Standard Install (Recommended — Desktop, VPS & Termux)
 
-Ensures `waifu` user on Linux, installs system/dev tools (Docker + Compose, Tailscale, Node.js/npm, Bun on Linux), links all portable configs (`zsh`, `starship.toml`, `fastfetch`, `btop`, `ruff`), and installs the full zsh toolchain including `trashy` (`rm` alias), `fastfetch`, `btop`, and `pokemon-colorscripts`:
+Ensures `waifu` user on Linux, installs system/dev tools (Docker + Compose, Tailscale, `gh`, Node.js/npm, Bun), links all portable configs (`zsh`, `starship.toml`, `fastfetch`, `btop`, `ruff`), and installs the full zsh toolchain including `trashy` (`rm` alias), `fastfetch`, `btop`, and `pokemon-colorscripts`:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/KMohZaid/.dotfiles/refs/heads/new_journey_arch/install.sh | bash
@@ -45,7 +45,7 @@ curl -fsSL https://raw.githubusercontent.com/KMohZaid/.dotfiles/refs/heads/new_j
 
 ### 3. Shell-Only Install (`--shell-only`)
 
-Links portable configs and installs shell/CLI tools only (skips Docker, Tailscale, Node.js, Bun):
+Links portable configs and installs shell/CLI tools only (skips Docker, Tailscale, `gh`, Node.js, Bun):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/KMohZaid/.dotfiles/refs/heads/new_journey_arch/install.sh | bash -s -- --shell-only

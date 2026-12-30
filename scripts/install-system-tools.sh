@@ -6,6 +6,7 @@
 # Installs core system/runtime tools per OS:
 #   - Docker & Docker Compose + docker group (Linux only, skipped on Termux)
 #   - Tailscale                              (Linux only, skipped on Termux)
+#   - GitHub CLI (gh)                        (Arch, Debian/Ubuntu, Termux)
 #   - Node.js & npm                          (Arch, Debian/Ubuntu, Termux)
 #   - Bun                                    (Arch via pacman/AUR, Debian/Ubuntu via bun.sh; skipped on Termux)
 #
@@ -157,6 +158,52 @@ install_tailscale() {
 }
 
 # ============================================================================
+# GitHub CLI (gh)
+# ============================================================================
+
+install_gh() {
+    local os_type="$1"
+
+    if command -v gh &>/dev/null; then
+        info "GitHub CLI already installed: $(gh --version 2>/dev/null | head -n 1)"
+        return 0
+    fi
+
+    info "Installing GitHub CLI (gh) ($os_type)..."
+    case "$os_type" in
+        arch)
+            run_sudo pacman -S --needed --noconfirm github-cli
+            ;;
+        debian)
+            if ! type -p wget >/dev/null; then
+                run_sudo apt-get update
+                run_sudo apt-get install -y wget
+            fi
+            run_sudo mkdir -p -m 755 /etc/apt/keyrings
+            local out
+            out="$(mktemp)"
+            wget -nv -O"$out" https://cli.github.com/packages/githubcli-archive-keyring.gpg
+            run_sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg < "$out" >/dev/null
+            rm -f "$out"
+            run_sudo chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg
+            run_sudo mkdir -p -m 755 /etc/apt/sources.list.d
+            echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" \
+                | run_sudo tee /etc/apt/sources.list.d/github-cli.list >/dev/null
+            run_sudo apt-get update
+            run_sudo apt-get install -y gh
+            ;;
+        termux)
+            pkg install -y gh
+            ;;
+        *)
+            warn "Unsupported OS for automatic GitHub CLI install ($os_type); skipping."
+            return 0
+            ;;
+    esac
+    success "GitHub CLI (gh) installed"
+}
+
+# ============================================================================
 # Node.js & npm
 # ============================================================================
 
@@ -258,6 +305,9 @@ main() {
     echo ""
 
     install_tailscale "$os_type"
+    echo ""
+
+    install_gh "$os_type"
     echo ""
 
     install_node "$os_type"

@@ -29,7 +29,7 @@ curl -fsSL https://raw.githubusercontent.com/KMohZaid/.dotfiles/refs/heads/new_j
 
 ### 1. Standard Install (Recommended — Desktop, VPS & Termux)
 
-Full cross-platform setup. On Linux, ensures you're running as `waifu`, installs system/dev runtimes (Docker, Tailscale, Node.js/npm, Bun), links all portable configs, and installs the full zsh toolchain (`trashy`, `fastfetch`, `btop`, `pokemon-colorscripts`). On Android/Termux, skips user creation, Docker, Tailscale, and Bun cleanly.
+Full cross-platform setup. On Linux, ensures you're running as `waifu`, installs system/dev runtimes (Docker, Tailscale, GitHub CLI `gh`, Node.js/npm, Bun), links all portable configs, and installs the full zsh toolchain (`trashy`, `fastfetch`, `btop`, `pokemon-colorscripts`). On Android/Termux, installs `gh` and Node.js and skips user creation, Docker, Tailscale, and Bun cleanly.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/KMohZaid/.dotfiles/refs/heads/new_journey_arch/install.sh | bash
@@ -43,9 +43,10 @@ curl -fsSL https://raw.githubusercontent.com/KMohZaid/.dotfiles/refs/heads/new_j
 - `~/.config/ruff` (preferred Python Ruff linter/formatter/LSP config)
 
 **Packages & tools installed:**
-- **System & runtimes** (Linux; Termux installs Node.js only):
+- **System & runtimes** (Linux; Termux installs `gh` and Node.js):
   - **Docker & Docker Compose** (Arch: `pacman`, Debian/Ubuntu: `get.docker.com`), enables `docker` service, adds `waifu` to `docker` group
   - **Tailscale** (Arch: `pacman`, Debian/Ubuntu: `tailscale.com/install.sh`), enables `tailscaled`
+  - **GitHub CLI (`gh`)** (Arch: `pacman -S github-cli`, Debian/Ubuntu: official `cli.github.com` apt repo, Termux: `pkg install gh`)
   - **Node.js & npm** (Arch: `pacman`, Debian/Ubuntu: NodeSource 24.x with `apt` fallback, Termux: `pkg`)
   - **Bun** (Arch: `pacman` / AUR fallback, Debian/Ubuntu: `bun.sh/install` into `~/.bun/bin`, auto-added to `PATH`)
 - **Shell & plugins**: `zsh`, Oh My Zsh, `zsh-syntax-highlighting`, `zsh-autosuggestions`, `fzf-tab`, `zsh-abbr`, `zsh-history-substring-search`
@@ -65,7 +66,7 @@ curl -fsSL https://raw.githubusercontent.com/KMohZaid/.dotfiles/refs/heads/new_j
 
 ### 3. Shell-Only Install (`--shell-only`)
 
-Links standard portable configs (`zsh`, `starship.toml`, `fastfetch`, `btop`, `ruff`) and installs shell/CLI tools **without** installing Docker, Tailscale, Node.js, or Bun.
+Links standard portable configs (`zsh`, `starship.toml`, `fastfetch`, `btop`, `ruff`) and installs shell/CLI tools **without** installing Docker, Tailscale, `gh`, Node.js, or Bun.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/KMohZaid/.dotfiles/refs/heads/new_journey_arch/install.sh | bash -s -- --shell-only
@@ -104,7 +105,7 @@ curl -fsSL https://raw.githubusercontent.com/KMohZaid/.dotfiles/refs/heads/new_j
 ```bash
 git clone --branch new_journey_arch --recurse-submodules https://github.com/KMohZaid/.dotfiles.git ~/.dotfiles
 
-# System & dev tools (Docker, Tailscale, Node.js/npm, Bun)
+# System & dev tools (Docker, Tailscale, gh, Node.js/npm, Bun)
 ~/.dotfiles/scripts/install-system-tools.sh
 
 # Standard shell & portable configs

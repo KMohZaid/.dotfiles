@@ -548,7 +548,7 @@ zsh-setup-verify() {
 
     # CLI tools
     echo "$(_setup_bold "CLI Tools:")"
-    local cli_tools=(starship eza fzf jq fastfetch btop trashy pokemon-colorscripts docker tailscale node npm bun)
+    local cli_tools=(starship eza fzf jq fastfetch btop trashy pokemon-colorscripts docker tailscale gh node npm bun)
     for tool in "${cli_tools[@]}"; do
         if [[ "$tool" == "trashy" ]]; then
             if _check_command trashy || _check_command trash; then

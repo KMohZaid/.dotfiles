@@ -10,14 +10,14 @@
 #   - If not running as `waifu`, runs setup_user.sh via sudo (creating `waifu`
 #     if missing, prompting for password, copying SSH keys) and re-runs as `waifu`.
 #   - Installs system & dev tools: Docker + Compose (+ docker group), Tailscale,
-#     Node.js + npm, and Bun.
+#     GitHub CLI (gh), Node.js + npm, and Bun.
 #   - Links standard portable configs: zsh, starship.toml, fastfetch, btop, ruff.
 #   - Installs Oh My Zsh, 5 custom plugins, eza, fzf, jq, fastfetch, btop,
 #     trashy (safe `rm` alias), and pokemon-colorscripts.
 #
 # Options (pass via `bash -s -- <flags>`):
 #   --quick          Skip optional extras (pokemon-colorscripts, cargo trashy)
-#   --shell-only     Skip Docker, Tailscale, Node.js, and Bun; install shell/configs only
+#   --shell-only     Skip Docker, Tailscale, gh, Node.js, and Bun; install shell/configs only
 #   --all            Also link all desktop configs via setup-config-symlinks.sh (Arch desktop)
 #   --yes, -y        Non-interactive defaults (e.g. auto-accept chsh to zsh)
 #   --user <name>    Target Linux user (default: waifu, or $DOTFILES_USER)
@@ -206,7 +206,7 @@ main() {
     sync_repo
 
     if ! $SHELL_ONLY && [[ -f "$DOTFILES_DIR/scripts/install-system-tools.sh" ]]; then
-        info "Installing system & dev tools (Docker, Tailscale, Node.js/npm, Bun)..."
+        info "Installing system & dev tools (Docker, Tailscale, gh, Node.js/npm, Bun)..."
         bash "$DOTFILES_DIR/scripts/install-system-tools.sh"
     fi
 

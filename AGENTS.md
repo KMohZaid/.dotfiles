@@ -6,7 +6,7 @@ Public dotfiles repository for Arch Linux desktops, Debian/Ubuntu servers, and T
 
 - `Configs/.config/` — tracked configs symlinked into `~/.config/`.
 - `setup_user.sh` — creates/configures the `waifu` Linux user (password-protected `sudo`/`wheel`, `docker` group, SSH `authorized_keys`, logs in as `waifu`); skipped on Android/Termux.
-- `scripts/install-system-tools.sh` — OS-aware installer for Docker + Compose (+ `docker` group), Tailscale, Node.js/npm, and Bun (skips Linux-only tools on Termux).
+- `scripts/install-system-tools.sh` — OS-aware installer for Docker + Compose (+ `docker` group), Tailscale, GitHub CLI (`gh`), Node.js/npm, and Bun (skips Linux-only tools on Termux).
 - `install.sh` — portable `curl | bash` bootstrapper (hands off to `waifu` on Linux via `setup_user.sh`, installs system tools, links standard configs: `zsh`, `starship.toml`, `fastfetch`, `btop`, `ruff`, and runs zsh bootstrap).
 - `update.sh` — manual sync/update script (`ff-only` pull, symlink refresh, OMZ/plugin updates, verification); callable in zsh via `dotfiles-update`.
 - `Configs/.config/zsh/README.md` — read when editing zsh bootstrap, plugins, or `zsh-setup*` commands.
@@ -34,7 +34,7 @@ Public dotfiles repository for Arch Linux desktops, Debian/Ubuntu servers, and T
 ## Learned Preferences
 
 - **Linux user setup**: default username on Linux VPS/laptop is `waifu` (never on Android/Termux), created via `setup_user.sh` with **password-protected** `sudo`/`wheel` (no `NOPASSWD`), `docker` group membership, and copied SSH `authorized_keys`.
-- **System & dev runtimes**: `scripts/install-system-tools.sh` installs Docker + Compose (Linux), Tailscale (Linux), Node.js + npm (all OSes), and Bun (Arch via `pacman`/AUR, Debian/Ubuntu via `bun.sh/install` — preferred fast local npm manager).
+- **System & dev runtimes**: `scripts/install-system-tools.sh` installs Docker + Compose (Linux), Tailscale (Linux), GitHub CLI `gh` (Arch: `github-cli`, Debian/Ubuntu: official `cli.github.com` apt repo, Termux: `gh`), Node.js + npm (all OSes), and Bun (Arch via `pacman`/AUR, Debian/Ubuntu via `bun.sh/install` — preferred fast local npm manager).
 - **Standard portable configs** (linked on Arch, Debian/Ubuntu VPS, and Termux): `zsh`, `starship.toml`, `fastfetch`, `btop`, and `ruff` (preferred Python LSP/linter/formatter config).
 - **Standard CLI tools** (including on VPSes): `zsh`, `starship`, `eza`, `fzf`, `jq`, `fastfetch`, `btop`, `trashy` (as safer `rm` alias to prevent accidental deletes), and `pokemon-colorscripts`. Use `--quick` only when skipping extras (`trashy` cargo build and `pokemon-colorscripts`).
 - **Zsh stack**: Oh My Zsh + Starship + `fzf` + `fzf-tab` + `zsh-syntax-highlighting` + `zsh-autosuggestions` + `zsh-history-substring-search` + `zsh-abbr` (import OMZ git aliases as abbreviations and clear non-git OMZ aliases).
