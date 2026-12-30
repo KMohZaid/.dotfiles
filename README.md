@@ -86,6 +86,26 @@ git clone --branch new_journey_arch --recurse-submodules https://github.com/KMoh
 
 ---
 
+## Updating Existing Machines
+
+Updates are **manual** (no background systemd timer or cron) so host-specific or work-in-progress configs on your laptop never get clobbered.
+
+```bash
+# Sync repo (ff-only), refresh standard symlinks, update OMZ & plugins, verify
+~/.dotfiles/update.sh
+# (or from inside zsh:)
+dotfiles-update
+
+# Also install any newly added dependencies
+dotfiles-update --bootstrap
+dotfiles-update --bootstrap --quick
+
+# Arch desktop: also refresh all desktop symlinks
+dotfiles-update --all
+```
+
+If a machine has uncommitted local changes, `update.sh` warns and skips `git pull` instead of overwriting anything.
+
 ## Machine-Specific Overrides
 
 Keep host-specific `PATH` additions, tokens, or local aliases out of git by putting them in `~/.zshrc.local` (automatically sourced at the end of `.zshrc` if present).
@@ -96,6 +116,7 @@ Once in `zsh`, these helper commands are available:
 
 | Command | Description |
 |---------|-------------|
+| `dotfiles-update` | Sync dotfiles repo (`ff-only`), refresh symlinks, update OMZ/plugins, and verify |
 | `zsh-setup` | Install/repair any missing standard tools & plugins (`zsh-setup --quick` skips extras) |
 | `zsh-setup-verify` | Quick check of installed vs missing components |
 | `zsh-setup-doctor` | Detailed diagnostic check |

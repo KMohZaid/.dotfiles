@@ -89,6 +89,7 @@ Once the config is loaded, these commands are available:
 
 | Command | Purpose |
 |---------|---------|
+| `dotfiles-update` | Pull latest dotfiles (`ff-only`), refresh standard symlinks, update OMZ/plugins, and verify |
 | `zsh-setup` | Install/verify all dependencies (can be run anytime) |
 | `zsh-setup-verify` | Quick check of what's installed vs missing |
 | `zsh-setup-doctor` | Detailed health check with recommendations |

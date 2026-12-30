@@ -343,14 +343,14 @@ _run_bootstrap() {
             echo "Installing core packages..."
             _install_arch zsh git curl fzf jq eza fastfetch btop
 
-            # Trashy (optional, from AUR or cargo)
-            if ! $quick_mode && ! command -v trashy &>/dev/null; then
+            # Trashy (from AUR or cargo — binary may be `trashy` or `trash`)
+            if ! $quick_mode && ! command -v trashy &>/dev/null && ! command -v trash &>/dev/null; then
                 if command -v yay &>/dev/null; then
                     yay -S --needed --noconfirm trashy
                 elif command -v paru &>/dev/null; then
                     paru -S --needed --noconfirm trashy
                 elif command -v cargo &>/dev/null; then
-                    _install_cargo_binary trashy
+                    _install_cargo_binary trash trashy
                 fi
             fi
             ;;
@@ -393,9 +393,9 @@ _run_bootstrap() {
                 fi
             fi
 
-            # Trashy (optional, from cargo if present)
-            if ! $quick_mode && ! command -v trashy &>/dev/null && command -v cargo &>/dev/null; then
-                _install_cargo_binary trashy
+            # Trashy (from cargo if present — installs `trash` binary)
+            if ! $quick_mode && ! command -v trashy &>/dev/null && ! command -v trash &>/dev/null && command -v cargo &>/dev/null; then
+                _install_cargo_binary trash trashy
             fi
             ;;
 
@@ -412,8 +412,8 @@ _run_bootstrap() {
                 pkg install -y fastfetch 2>/dev/null || true
             fi
 
-            if ! $quick_mode && ! command -v trashy &>/dev/null && command -v cargo &>/dev/null; then
-                _install_cargo_binary trashy
+            if ! $quick_mode && ! command -v trashy &>/dev/null && ! command -v trash &>/dev/null && command -v cargo &>/dev/null; then
+                _install_cargo_binary trash trashy
             fi
             ;;
     esac
@@ -538,7 +538,13 @@ zsh-setup-verify() {
     echo "$(_setup_bold "CLI Tools:")"
     local cli_tools=(starship eza fzf jq fastfetch btop trashy pokemon-colorscripts)
     for tool in "${cli_tools[@]}"; do
-        if _check_command "$tool"; then
+        if [[ "$tool" == "trashy" ]]; then
+            if _check_command trashy || _check_command trash; then
+                echo "  $(_setup_green "✓") trashy"
+            else
+                echo "  $(_setup_yellow "○") trashy (optional, not installed)"
+            fi
+        elif _check_command "$tool"; then
             echo "  $(_setup_green "✓") $tool"
         else
             echo "  $(_setup_yellow "○") $tool (optional, not installed)"
@@ -848,6 +854,20 @@ zsh-setup-clean() {
     echo "$(_setup_green "Clean complete!")"
     echo "Run $(_setup_bold "zsh-setup") to reinstall."
     echo ""
+}
+
+# ============================================================================
+# dotfiles-update - Run top-level manual dotfiles update script
+# ============================================================================
+
+dotfiles-update() {
+    local dotfiles_dir="${DOTFILES_DIR:-$HOME/.dotfiles}"
+    if [[ -x "$dotfiles_dir/update.sh" ]]; then
+        "$dotfiles_dir/update.sh" "$@"
+    else
+        echo "$(_setup_red "update.sh not found at $dotfiles_dir/update.sh")"
+        return 1
+    fi
 }
 
 # ============================================================================

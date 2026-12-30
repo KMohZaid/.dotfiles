@@ -6,6 +6,7 @@ Public dotfiles repository for Arch Linux desktops, Debian/Ubuntu servers, and T
 
 - `Configs/.config/` — tracked configs symlinked into `~/.config/`.
 - `install.sh` — portable `curl | bash` bootstrapper (clones repo, links standard configs: `zsh`, `starship.toml`, `fastfetch`, `btop`, `ruff`, and installs dependencies).
+- `update.sh` — manual sync/update script (`ff-only` pull, symlink refresh, OMZ/plugin updates, verification); callable in zsh via `dotfiles-update`.
 - `Configs/.config/zsh/README.md` — read when editing zsh bootstrap, plugins, or `zsh-setup*` commands.
 - `setup-config-symlinks.sh` — links every config under `Configs/.config/`; run on Arch desktop hosts only, not headless servers or Termux.
 
@@ -36,3 +37,4 @@ Public dotfiles repository for Arch Linux desktops, Debian/Ubuntu servers, and T
 - **Prompt**: keep `Configs/.config/starship.toml` minimal; omit noisy cloud/account segments (such as `gcloud`).
 - **Bootstrap**: new machines should set up in one command via `curl -fsSL https://raw.githubusercontent.com/KMohZaid/.dotfiles/refs/heads/new_journey_arch/install.sh | bash`.
 - **README**: document each install type (`Standard`, `--quick`, `--all`, `--yes`, local clone) in its own section with what gets linked and installed.
+- **Updates**: keep dotfiles updates manual via `update.sh` / `dotfiles-update` (or agent-assisted); avoid background systemd timers/cron that could conflict with laptop/custom local configs.
